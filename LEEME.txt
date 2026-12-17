@@ -1,0 +1,37 @@
+CONTRATISTAS VELADERO - Freddy El Taller S.R.L.
+
+A) PROBAR AHORA
+   Abrí index.html en la PC. Arranca en modo local (datos solo en ese equipo).
+
+B) PUBLICAR
+   1. En github.com creá un repositorio NUEVO: CONTRATISTAS-VELADERO
+      (no subas nada a FLOTA-VICUNA ni a MIS-APLICACIONES).
+   2. Subí el contenido de esta carpeta, incluida la carpeta icons.
+   3. Settings > Pages > Deploy from a branch > main > / (root).
+
+C) COMPARTIR DATOS ENTRE EQUIPOS (Firebase)
+   1. Firebase Console: crear proyecto nuevo (ej. contratistas-veladero).
+   2. Authentication > Sign-in method: habilitar "Correo electrónico/contraseña".
+   3. Authentication > Users > Agregar usuario (la contraseña es la CLAVE DE ACCESO, mínimo 6 caracteres):
+         admin@contratistas-veladero.app
+         supervisor@contratistas-veladero.app
+         consulta@contratistas-veladero.app
+   4. Authentication > Settings > Acciones del usuario: desactivar "crear" y "borrar" cuentas.
+   5. Realtime Database: crear la base. En "Reglas" pegar reglas-firebase.json y publicar.
+   6. En la pestaña Datos crear el nodo "roles" con el UID de cada usuario:
+         roles / <UID de admin>      = "admin"
+         roles / <UID de supervisor> = "supervisor"
+         roles / <UID de consulta>   = "consulta"
+   7. Configuración del proyecto > Tus apps > Web: copiar firebaseConfig y pegarlo en config.js
+      así:  window.FIREBASE_CONFIG = { apiKey:"...", ..., databaseURL:"..." };
+
+ACCESO SEGÚN LA CLAVE
+   Administrador:        ve y modifica todo, incluidos presupuestos y facturación.
+   Supervisor / Técnico: modifica unidades, turnos y órdenes de trabajo. No ve importes.
+   Solo consulta:        ve unidades, turnos y órdenes. No modifica nada.
+   Para cambiar una clave: borrar el usuario en Firebase, crearlo de nuevo y actualizar su UID en "roles".
+
+PRESUPUESTOS
+   Cada presupuesto se descarga en PDF o en Excel con el formato de Freddy.
+   La forma de pago se carga una sola vez: Ajustes > Restaurar copia > datos-presupuesto.json
+   (ese archivo tiene el CBU: no lo subas a GitHub).
