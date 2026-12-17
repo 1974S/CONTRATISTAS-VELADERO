@@ -12,16 +12,14 @@ B) PUBLICAR
 C) COMPARTIR DATOS ENTRE EQUIPOS (Firebase)
    1. Firebase Console: crear proyecto nuevo (ej. contratistas-veladero).
    2. Authentication > Sign-in method: habilitar "Correo electrónico/contraseña".
-   3. Authentication > Users > Agregar usuario (la contraseña es la CLAVE DE ACCESO, mínimo 6 caracteres):
-         admin@contratistas-veladero.app
-         supervisor@contratistas-veladero.app
-         consulta@contratistas-veladero.app
+   3. Authentication > Users > Agregar usuario, uno por persona:
+         correo:      nombre@contratistas-veladero.app   (ej. eduardo@contratistas-veladero.app)
+         contraseña:  su CLAVE DE ACCESO, mínimo 6 caracteres
+      En la app se escribe solo "nombre" y la clave.
    4. Authentication > Settings > Acciones del usuario: desactivar "crear" y "borrar" cuentas.
    5. Realtime Database: crear la base. En "Reglas" pegar reglas-firebase.json y publicar.
    6. En la pestaña Datos crear el nodo "roles" con el UID de cada usuario:
-         roles / <UID de admin>      = "admin"
-         roles / <UID de supervisor> = "supervisor"
-         roles / <UID de consulta>   = "consulta"
+         roles / <UID de la persona> = "admin", "supervisor" o "consulta"
    7. Configuración del proyecto > Tus apps > Web: copiar firebaseConfig y pegarlo en config.js
       así:  window.FIREBASE_CONFIG = { apiKey:"...", ..., databaseURL:"..." };
 

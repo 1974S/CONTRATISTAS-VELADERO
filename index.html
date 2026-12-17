@@ -820,7 +820,7 @@ function render(){
   if(rol!=='admin'&&vista==='presupuestos') vista='inicio';
   $('#nav').innerHTML=VISTAS().map(([v,t])=>`<button data-a="ir" data-v="${v}" class="${v===vista?'on':''}">${t}</button>`).join('');
   const foco=document.activeElement?.id==='q'?document.activeElement.selectionStart:null;
-  $('#quien').textContent=`Veladero · Flota ${lista('unidades').length} unidades · v6${fb?' · '+PERFILES[rol]:''}`;
+  $('#quien').textContent=`Veladero · Flota ${lista('unidades').length} unidades · v7${fb?' · '+(fb.auth().currentUser?.email?.split('@')[0]||'')+' ('+PERFILES[rol]+')':''}`;
   $('#main').innerHTML=(fb?'':'<div class="aviso">Modo local: los datos quedan solo en este equipo. Para compartirlos, configurá Firebase (LEEME.txt).</div>')+PANT[vista]();
   if(foco!=null){const q=$('#q');q.focus();q.setSelectionRange(foco,foco)}
 }
@@ -1044,11 +1044,12 @@ tema(temaG);
 /* ───── inicio y acceso ───── */
 const cargar=s=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=s;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
 const PERFILES={admin:'Administrador',supervisor:'Supervisor / Técnico',consulta:'Solo consulta'};
-const correo=perfil=>`${perfil}@contratistas-veladero.app`; // usuario interno de cada perfil
+// cada persona tiene un nombre de usuario; Firebase lo guarda como nombre@contratistas-veladero.app
+const correo=u=>`${String(u).toLowerCase().normalize('NFD').replace(/[^a-z0-9._-]/g,'')}@contratistas-veladero.app`;
 function login(msg=''){
   $('#nav').innerHTML=''; alta(false);
-  $('#main').innerHTML=`<form id="lg" style="max-width:340px;margin:40px auto" class="g"><h2 class="full">Ingresar</h2><label class="full">Perfil<select name="perfil">${opts(Object.entries(PERFILES),'supervisor')}</select></label>${campo('clave','Clave de acceso','','required autocomplete="current-password"','password','full')}<button class="b p full">Entrar</button><p class="full" style="color:#ff8279">${esc(msg)}</p></form>`;
-  $('#lg').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));fb.auth().signInWithEmailAndPassword(correo(d.perfil),d.clave).catch(()=>login('Clave incorrecta, o sin conexión.'))};
+  $('#main').innerHTML=`<form id="lg" style="max-width:340px;margin:40px auto" class="g"><h2 class="full">Ingresar</h2>${campo('usuario','Usuario','','required autocomplete="username" autocapitalize="none"','text','full')}${campo('clave','Clave de acceso','','required autocomplete="current-password"','password','full')}<button class="b p full">Entrar</button><p class="full" style="color:#ff8279">${esc(msg)}</p></form>`;
+  $('#lg').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));fb.auth().signInWithEmailAndPassword(correo(d.usuario),d.clave).catch(()=>login('Usuario o clave incorrectos, o sin conexión.'))};
 }
 async function iniciar(){
   if(!window.FIREBASE_CONFIG){
