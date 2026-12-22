@@ -57,6 +57,10 @@ label{display:block;font-size:12px;color:var(--mut)}label>*{margin-top:3px;color
 .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .acc .izq{margin-right:auto}
 .aviso{background:#fef0d0;border:1px solid #f4d58d;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.ay{border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;padding:0 12px}
+.ay summary{cursor:pointer;padding:10px 0;font-weight:600}
+.ay ol{margin:0 0 10px;padding-left:20px}.ay li{margin-bottom:4px}
+.ay p{color:var(--mut);font-size:13px;margin:0 0 10px}
 #print{display:none}
 @media(max-width:560px){header img{height:26px}.it{grid-template-columns:1fr 60px 34px}.it input[data-k=cod]{grid-column:1/-1}.it.precio{grid-template-columns:60px 1fr 34px}.it.precio input[data-k=desc]{grid-column:1/-1}}
 @media print{
@@ -820,7 +824,7 @@ function render(){
   if(rol!=='admin'&&vista==='presupuestos') vista='inicio';
   $('#nav').innerHTML=VISTAS().map(([v,t])=>`<button data-a="ir" data-v="${v}" class="${v===vista?'on':''}">${t}</button>`).join('');
   const foco=document.activeElement?.id==='q'?document.activeElement.selectionStart:null;
-  $('#quien').textContent=`Veladero · Flota ${lista('unidades').length} unidades · v7${fb?' · '+(fb.auth().currentUser?.email?.split('@')[0]||'')+' ('+PERFILES[rol]+')':''}`;
+  $('#quien').textContent=`Veladero · Flota ${lista('unidades').length} unidades · v8${fb?' · '+(fb.auth().currentUser?.email?.split('@')[0]||'')+' ('+PERFILES[rol]+')':''}`;
   $('#main').innerHTML=(fb?'':'<div class="aviso">Modo local: los datos quedan solo en este equipo. Para compartirlos, configurá Firebase (LEEME.txt).</div>')+PANT[vista]();
   if(foco!=null){const q=$('#q');q.focus();q.setSelectionRange(foco,foco)}
 }
@@ -831,7 +835,7 @@ const sel=(n,t,o,v,primero,extra='')=>`<label>${t}<select name="${n}" ${extra}>$
 const area=(n,t,v)=>`<label class="full">${t}<textarea name="${n}" rows="2">${esc(v)}</textarea></label>`;
 const dlg=$('#dlg');
 function abrir(titulo,cuerpo,{onSave,onDelete,extra=''}={}){
-  dlg.innerHTML=`<form><h2>${titulo}</h2>${cuerpo}<div class="acc">${onDelete?'<button type="button" class="b izq" id="del">Eliminar</button>':''}${extra}<button type="button" class="b" data-a="cerrar">Cancelar</button>${onSave?'<button class="b p">Guardar</button>':''}</div></form>`;
+  dlg.innerHTML=`<form><h2>${titulo}</h2>${cuerpo}<div class="acc">${onDelete?'<button type="button" class="b izq" id="del">Eliminar</button>':''}${extra}<button type="button" class="b" data-a="cerrar">${onSave?'Cancelar':'Cerrar'}</button>${onSave?'<button class="b p">Guardar</button>':''}</div></form>`;
   const form=dlg.querySelector('form');
   if(rol==='consulta'&&titulo!=='Ayuda'&&titulo!=='Asistente IA'){ // solo lectura
     form.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);
@@ -847,8 +851,43 @@ function abrir(titulo,cuerpo,{onSave,onDelete,extra=''}={}){
 const confirmar=t=>confirm(t+' Esta acción no se puede deshacer.');
 const delAdmin=(x,col,texto,check)=>x&&rol==='admin'?()=>{const m=check?.();if(m){alert(m);return false}if(!confirmar(texto))return false;borrar(col,x.id)}:null;
 
+/* ───── ayuda: paso a paso de cada función ───── */
+const AYUDA=[
+['Primeros pasos',[
+  ['t','Ingresar y salir',['Abrí la app y escribí tu <b>Usuario</b> y tu <b>Clave de acceso</b>.','Tocá <b>Entrar</b>.','Para cerrar la sesión tocá <b>SALIR</b> (arriba).'],'Debajo del título se ve tu usuario, tu perfil y la versión de la app.'],
+  ['t','Cambiar entre modo día y noche',['Tocá el botón <b>MODO</b>.','Cada toque alterna entre <b>DÍA</b> y <b>NOCHE</b>; el equipo recuerda tu elección.'],''],
+  ['t','Moverse por la app',['Usá la barra de pestañas: Inicio, Turnos, Dashboard, Flota, Plan PM, Órdenes de trabajo y Ajustes.','Deslizá la barra hacia el costado si no entran todas.','Tocá una fila de cualquier listado para abrir su detalle.'],'']]],
+['Carga inicial',[
+  ['e','Agregar un contratista',['Entrá en <b>Ajustes</b> y tocá <b>+ Contratista</b>.','Completá la <b>Razón social</b> (obligatoria), CUIT, domicilio y contacto.','Tocá <b>Guardar</b>.'],'Para corregirlo, tocalo en la lista. El administrador puede eliminarlo si no tiene unidades ni presupuestos.'],
+  ['e','Agregar una unidad',['Tocá <b>NUEVA UNIDAD</b> (arriba) o <b>+ Unidad</b> en Flota.','Escribí la <b>Patente</b>.','Elegí el contratista, o escribí uno en <b>…o contratista nuevo</b>.','Completá interno, marca y modelo, año, <b>Km actual</b>, <b>Km del último PM</b> e intervalo (5.000 km por defecto).','Tocá <b>Guardar</b>.'],'No se admiten dos unidades con la misma patente. Sin km actual y km del último PM, la unidad figura como «Sin datos».'],
+  ['a','Importar unidades desde Excel',['Entrá en <b>Ajustes</b> y tocá <b>Descargar planilla modelo</b>.','Completá la planilla. <b>Patente</b> y <b>Contratista</b> son obligatorios.','Tocá <b>Importar Excel</b> y elegí el archivo.','Revisá el aviso: informa unidades nuevas, actualizadas y omitidas.'],'Si la patente ya existe se actualiza. Los contratistas que no estén se crean solos.']]],
+['Consultas',[
+  ['t','Usar la pantalla de Inicio',['Tocá <b>Turnos</b>, <b>Flota</b>, <b>Por vencer</b> o <b>Vencidos</b> para abrir ese listado.','En el calendario usá <b>‹</b> y <b>›</b> para cambiar de mes.','Tocá un día para ver sus turnos; tocalo otra vez para volver a los pendientes.','Abajo, <b>Repuestos más consumidos</b> se arma con las órdenes de trabajo.'],'Puntos del calendario: rojo = PM o correctivo pendiente, verde = inspección pendiente, azul = cumplido.'],
+  ['t','Usar el Dashboard',['Entrá en <b>Dashboard</b>.','Tocá <b>Turnos atrasados</b>, <b>Órdenes en curso</b> u <b>Órdenes del mes</b> para ir al listado.','Mirá <b>Órdenes por contratista</b> para comparar la carga de trabajo.'],'El administrador ve además los importes aprobados sin facturar y facturados sin cobrar.'],
+  ['t','Buscar una unidad y ver su ficha',['Entrá en <b>Flota</b>.','Escribí patente, interno, modelo o contratista en el buscador, o filtrá por contratista y estado de PM.','Tocá la unidad para ver datos, turnos pendientes e historial de órdenes.'],'Desde la ficha se puede editar la unidad o cargarle un turno u orden (según tu perfil).'],
+  ['t','Controlar el Plan PM',['Entrá en <b>Plan PM</b>: las unidades aparecen ordenadas de la más atrasada a la más holgada.','Revisá el estado: <b>Vencido</b>, <b>Por vencer</b> (200 km o menos), <b>Al día</b> o <b>Sin datos</b>.','Tocá la unidad para abrir su ficha y cargar el turno.'],''],
+  ['t','Descargar listados en Excel',['Entrá en Flota, Turnos, Órdenes de trabajo o Presupuestos.','Tocá <b>Excel</b>.'],'Se descarga el listado completo, sin aplicar los filtros de pantalla. Necesita conexión. Presupuestos es solo para el administrador.'],
+  ['t','Consultar con el Asistente IA',['Tocá <b>Asistente IA</b> (abajo a la derecha).','Tocá <b>Copiar y abrir Claude</b>.','Pegá el resumen en el chat y escribí tu consulta.'],'El resumen no incluye importes.']]],
+['Trabajo diario',[
+  ['e','Cargar un turno',['Tocá <b>NUEVO TURNO</b> (arriba), <b>+ Turno</b> en Turnos o <b>+ Turno</b> en la ficha.','Elegí unidad, fecha y tipo: PM por km, Inspección mensual o Correctivo.','Agregá observaciones si hace falta y tocá <b>Guardar</b>.'],''],
+  ['e','Modificar, cumplir o eliminar un turno',['Tocá el turno en el listado.','Cambiá los datos, o poné el estado en <b>Cumplido</b>.','Tocá <b>Guardar</b>. Para borrarlo, <b>Eliminar</b>.'],'En Turnos se filtra por contratista y por mes o día con el calendario.'],
+  ['e','Abrir una orden de trabajo',['Desde el turno tocá <b>Abrir orden de trabajo</b>; desde la ficha o el listado, <b>+ Orden</b>.','Completá fecha de ingreso, tipo, <b>km al ingreso</b>, estado, técnico y horas.','Escribí el trabajo solicitado y el diagnóstico.','Con <b>+ Repuesto</b> cargá código, descripción y cantidad; <b>×</b> quita el renglón.','Tocá <b>Guardar</b>.'],'Si cambiaste algo en el turno, guardalo antes de abrir la orden.'],
+  ['e','Cerrar una orden',['Abrí la orden.','Verificá el <b>km al ingreso</b>.','Cambiá el estado a <b>Terminada</b> o <b>Entregada</b> y tocá <b>Guardar</b>.'],'El turno vinculado pasa a Cumplido. Si es un PM, se actualiza el km del último PM.'],
+  ['e','Imprimir una orden',['Abrí una orden ya guardada.','Tocá <b>Imprimir</b>.','Elegí la impresora o <b>Guardar como PDF</b>.'],'Sale con el rótulo Freddy y los espacios de firma.']]],
+['Administración',[
+  ['a','Cargar la forma de pago y el emisor',['Entrá en <b>Ajustes</b> y tocá <b>Forma de pago y emisor</b>.','Completá quién emite y las formas de pago, una por renglón.','Tocá <b>Guardar</b>: se usan en los presupuestos nuevos.'],''],
+  ['a','Hacer un presupuesto',['Abrí una orden guardada y tocá <b>Presupuestar</b>, o tocá <b>+ Presupuesto</b> en Presupuestos y facturación.','Revisá unidad, cliente, propietario, vehículo, fecha, validez e I.V.A.','Completá el detalle con cantidad y precio unitario; <b>+ Ítem</b> agrega renglones.','Controlá el total y tocá <b>Guardar</b>.'],'Desde una orden se traen sus repuestos y horas; los precios se completan a mano.'],
+  ['a','Descargar un presupuesto',['Abrí el presupuesto.','Tocá <b>Descargar PDF</b> o <b>Descargar Excel</b>.'],'Antes de descargar, la app guarda los cambios.'],
+  ['a','Seguir la facturación y el cobro',['Abrí el presupuesto y cambiá el estado: Borrador, Enviado, Aprobado, Rechazado, Facturado o Cobrado.','Para Facturado o Cobrado cargá el <b>N° de factura</b> y la fecha.','Tocá <b>Guardar</b>.','Filtrá el listado por contratista o estado para ver el total.'],''],
+  ['a','Guardar y restaurar una copia de seguridad',['Entrá en <b>Ajustes</b> y tocá <b>Descargar copia</b>.','Para recuperarla tocá <b>Restaurar copia</b>, elegí el archivo y confirmá.'],'Restaurar agrega o reemplaza los registros que trae la copia; no borra los demás.']]]];
 const FORM={
-manual(){abrir('Ayuda',`<p><b>Nueva unidad:</b> patente, contratista, km actual y km del último PM.</p><p><b>Nuevo turno:</b> elegí unidad, fecha y tipo.</p><p><b>Orden de trabajo:</b> se abre desde el turno o la ficha. Al terminar un PM se actualiza el km del último PM.</p><p><b>Calendario:</b> rojo = PM o correctivo pendiente, verde = inspección, azul = cumplido.</p>`)},
+manual(){
+  const ve=q=>q==='t'||rol==='admin'||(q==='e'&&rol==='supervisor');
+  abrir('Ayuda','<p>Tocá una función para ver el paso a paso.</p>'+AYUDA.map(([g,items])=>{
+    const l=items.filter(i=>ve(i[0]));
+    return l.length?`<h3>${g}</h3>`+l.map(([,t,pasos,nota])=>`<details class="ay"><summary>${t}</summary><ol>${pasos.map(x=>`<li>${x}</li>`).join('')}</ol>${nota?`<p>${nota}</p>`:''}</details>`).join(''):'';
+  }).join(''));
+},
 asistente(){
   const txt='Flota de contratistas en Veladero, al '+fecha(hoy())+'. Respondé consultas con estos datos.\n'+
     lista('unidades').map(u=>`${u.patente} | ${nomC(u.contratista)} | km ${miles(u.km)} | PM ${estadoPM(u).txt}`).join('\n')+
