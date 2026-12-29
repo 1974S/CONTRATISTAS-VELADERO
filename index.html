@@ -159,7 +159,7 @@ html[data-theme=light] .kpi b{color:#0B72C4;text-shadow:none}html[data-theme=lig
 html[data-theme=light] button.b:not(.p){color:#1560BC}
 html[data-theme=light] .tag.r{color:#b91c1c}html[data-theme=light] .tag.a{color:#92400e}html[data-theme=light] .tag.v{color:#166534}
 html[data-theme=light] .aviso{color:#7a4b00}
-body.lectura button[data-a=unidad],body.lectura button[data-a=turno],body.lectura button[data-a=orden],body.lectura button[data-a=contratista],body.lectura #bUnidad,body.lectura #bTurno,body.lectura #mas,body.lectura [data-a=quitar]{display:none!important}
+body.lectura button[data-a=asignar],body.lectura button[data-a=unidad],body.lectura button[data-a=turno],body.lectura button[data-a=orden],body.lectura button[data-a=contratista],body.lectura #bUnidad,body.lectura #bTurno,body.lectura #mas,body.lectura [data-a=quitar]{display:none!important}
 </style>
 </head>
 <body>
@@ -3104,7 +3104,7 @@ unidades(){
   const q=(f.q||'').toLowerCase();
   const l=lista('unidades').filter(u=>(!f.c||u.contratista===f.c)&&(!f.pm||estadoPM(u).k===f.pm)&&(!q||`${u.codigo||''} ${u.patente} ${u.interno} ${u.modelo} ${nomC(u.contratista)}`.toLowerCase().includes(q)))
     .sort((a,b)=>estadoPM(a).faltan-estadoPM(b).faltan||a.patente.localeCompare(b.patente));
-  return `<div class="bar"><h2>Unidades (${l.length})</h2>${rol==='admin'&&faltanBase().length?'<button class="b" data-a="base">Crear base de 100</button>':''}<button class="b" data-a="hojaQR">Hoja de QR</button>${rol==='admin'&&fb?'<button class="b" data-a="escaneos">Escaneos QR</button>':''}<button class="b" data-a="excel" data-col="unidades">Excel</button><button class="b p" data-a="unidad">+ Unidad</button></div>
+  return `<div class="bar"><h2>Unidades (${l.length})</h2>${rol==='admin'&&faltanBase().length?'<button class="b" data-a="base">Crear base de 100</button>':''}<button class="b" data-a="hojaQR">Hoja de QR</button>${rol==='admin'&&fb?'<button class="b" data-a="escaneos">Escaneos QR</button>':''}<button class="b" data-a="excel" data-col="unidades">Excel</button><button class="b p" data-a="asignar">Asignar QR</button><button class="b p" data-a="unidad">+ Unidad</button></div>
   <div class="bar"><input id="q" placeholder="Buscar patente, interno, modelo" value="${esc(f.q)}"><select data-fil="c">${opts(optC(),f.c,'Todos los contratistas')}</select>
   <select data-fil="pm">${opts([['v','PM vencido'],['p','Por vencer'],['ok','Al día'],['s','Sin datos']],f.pm,'Todos los estados')}</select></div>`+
   tabla(['Patente','Interno','Contratista','Modelo','Km','Próximo PM'],l.map(u=>{const e=estadoPM(u);return `<tr data-a="ficha" data-id="${u.id}"><td><b>${esc(u.patente)}</b>${u.codigo&&u.codigo!==u.patente?` <small>${esc(u.codigo)}</small>`:''}</td><td>${esc(u.interno)}</td><td>${esc(nomC(u.contratista))}</td><td>${esc(u.modelo)}</td><td class="num">${miles(u.km)}</td><td><span class="tag ${e.cls}">${e.txt}</span></td></tr>`}),'No hay unidades para mostrar.');
@@ -3146,7 +3146,7 @@ function render(){
   if(rol!=='admin'&&vista==='presupuestos') vista='inicio';
   $('#nav').innerHTML=VISTAS().map(([v,t])=>`<button data-a="ir" data-v="${v}" class="${v===vista?'on':''}">${t}</button>`).join('');
   const foco=document.activeElement?.id==='q'?document.activeElement.selectionStart:null;
-  $('#quien').textContent=`Veladero · Flota ${lista('unidades').length} unidades · v12${fb?' · '+(fb.auth().currentUser?.email?.split('@')[0]||'')+' ('+PERFILES[rol]+')':''}`;
+  $('#quien').textContent=`Veladero · Flota ${lista('unidades').length} unidades · v13${fb?' · '+(fb.auth().currentUser?.email?.split('@')[0]||'')+' ('+PERFILES[rol]+')':''}`;
   $('#main').innerHTML=(fb?'':'<div class="aviso">Modo local: los datos quedan solo en este equipo. Para compartirlos, configurá Firebase (LEEME.txt).</div>')+PANT[vista]();
   if(foco!=null){const q=$('#q');q.focus();q.setSelectionRange(foco,foco)}
   publicar();
@@ -3184,6 +3184,7 @@ const AYUDA=[
   ['e','Agregar un contratista',['Entrá en <b>Ajustes</b> y tocá <b>+ Contratista</b>.','Completá la <b>Razón social</b> (obligatoria), CUIT, domicilio y contacto.','Tocá <b>Guardar</b>.'],'Para corregirlo, tocalo en la lista. El administrador puede eliminarlo si no tiene unidades ni presupuestos.'],
   ['e','Agregar una unidad',['Tocá <b>NUEVA UNIDAD</b> (arriba) o <b>+ Unidad</b> en Flota.','Si ya le pegaste una etiqueta, tocá <b>Fotografiar etiqueta</b> o elegí su código en <b>Etiqueta QR</b>.','Escribí la <b>Patente</b>.','Elegí el contratista, o escribí uno en <b>…o contratista nuevo</b>.','Completá interno, marca y modelo, año, <b>Km actual</b>, <b>Km del último PM</b> e intervalo (5.000 km por defecto).','Tocá <b>Guardar</b>.'],'No se admiten dos unidades con la misma patente. Sin km actual y km del último PM, la unidad figura como «Sin datos».'],
   ['a','Crear la base de 100 unidades',['Entrá en <b>Flota</b> y tocá <b>Crear base de 100</b>.','Confirmá. Se crean los códigos CV001 a CV100, con contratista «Sin asignar».','Cuando tengas los datos, abrí cada unidad, tocá <b>Editar datos</b> y cargá patente y contratista.'],'El código y el QR no cambian al completar los datos. También se puede completar por Excel, conservando la columna Código.'],
+  ['t','Asignar un QR en la primera atención',['Pegá en la unidad una etiqueta libre (CV001 a CV100).','Entrá en <b>Flota</b> y tocá <b>Asignar QR</b>.','Tocá <b>Fotografiar etiqueta</b> o elegí su código.','Cargá la <b>Patente</b> y el contratista, y los demás datos que tengas.','Tocá <b>Guardar</b>.'],'Si la patente ya estaba cargada, la etiqueta se agrega a esa unidad y se conserva su historial.'],
   ['t','Imprimir y escanear los QR',['Para todas: en <b>Flota</b> tocá <b>Hoja de QR</b> (15 etiquetas por hoja).','Para una: abrí la ficha, tocá <b>Código QR</b> y después <b>Imprimir</b> o <b>PNG</b>.','Pegá cada etiqueta en su unidad.','Al escanearla se ve el reporte de la unidad, sin clave.'],'El reporte no muestra importes ni permite modificar nada.'],
   ['a','Ver los escaneos de QR',['En <b>Flota</b> tocá <b>Escaneos QR</b>.','Tocá <b>Excel</b> para descargar el registro.'],'Si tenés la app abierta, avisa en pantalla cada escaneo nuevo.'],
   ['a','Importar unidades desde Excel',['Entrá en <b>Ajustes</b> y tocá <b>Descargar planilla modelo</b>.','Completá la planilla. <b>Patente</b> y <b>Contratista</b> son obligatorios.','Tocá <b>Importar Excel</b> y elegí el archivo.','Revisá el aviso: informa unidades nuevas, actualizadas y omitidas.'],'Si la patente ya existe se actualiza. Los contratistas que no estén se crean solos.']]],
@@ -3242,6 +3243,13 @@ unidad(id){
       if(et){ if(ocupadaQR(et)){alert('Esa etiqueta ya fue asignada.');return false} Object.assign(d,{id:et.toLowerCase(),codigo:et}) }
       const nueva=guardar('unidades',{...u,...d}); if(!u&&!et) setTimeout(()=>verQR(nueva.id))},
     onDelete:delAdmin(u,'unidades','¿Eliminar la unidad?',()=>['turnos','ordenes','presupuestos'].some(c=>lista(c).some(x=>x.unidad===id))?'Tiene turnos, órdenes o presupuestos. No se puede eliminar.':'')});
+},
+asignar(){
+  const libres=libresQR();
+  if(!libres.length) return alert('No quedan etiquetas libres.');
+  abrir('Asignar QR',`<div class="g"><label class="full">Etiqueta QR pegada en la unidad<select name="etiqueta" required>${opts(libres,'','Elegir…')}</select></label><div class="full"><button type="button" class="b" data-a="elegir" data-in="foto">📷 Fotografiar etiqueta</button><input type="file" id="foto" accept="image/*" capture="environment" hidden></div>${campo('patente','Patente','','required')}${campo('interno','Interno','')}
+   ${sel('contratista','Contratista',optC().filter(c=>c[0]!=='sinasignar'),'','Elegir…')}${campo('nuevoC','…o contratista nuevo (razón social)','')}${campo('modelo','Marca y modelo','')}${campo('anio','Año','','min="1990" max="2100"','number')}${campo('km','Km actual','','min="0"','number')}${campo('kmUltPM','Km del último PM','','min="0"','number')}</div>`,{
+    onSave:d=>asignarQR(d)});
 },
 ficha(id){
   const u=D.unidades[id], e=estadoPM(u);
@@ -3365,6 +3373,24 @@ async function leerEtiqueta(archivo,select){
     select.value=cod;
   }catch(e){alert('No se pudo leer la foto. Elegí la etiqueta en la lista.')}
 }
+function asignarQR(d){
+  const et=d.etiqueta; delete d.etiqueta;
+  d.patente=pat(d.patente); if(!d.patente){alert('Patente no válida.');return false}
+  if(!et||ocupadaQR(et)){alert('Esa etiqueta ya fue asignada.');return false}
+  const idEt=et.toLowerCase(), libre=D.unidades[idEt];
+  if(libre&&['turnos','ordenes','presupuestos'].some(c=>lista(c).some(x=>x.unidad===idEt))){alert(`${et} tiene turnos, órdenes o presupuestos cargados. Editá esa unidad desde Flota.`);return false}
+  const x=lista('unidades').find(u=>u.patente===d.patente&&u.id!==idEt);
+  if(x&&x.codigo&&!confirm(`${x.patente} ya tiene la etiqueta ${x.codigo}. ¿Cambiarla por ${et}?`)) return false;
+  const n=d.nuevoC.trim(); delete d.nuevoC;
+  if(n) d.contratista=(lista('contratistas').find(c=>clave(c.nombre)===clave(n))||guardar('contratistas',{nombre:n,cuit:'',contacto:''})).id;
+  if(!x&&!d.contratista){alert('Elegí un contratista o escribí uno nuevo.');return false}
+  const datos=Object.fromEntries(Object.entries(d).filter(([,v])=>v!==''));
+  if(x){ // la unidad ya estaba cargada: se le agrega la etiqueta sin perder su historial
+    if(libre) borrar('unidades',idEt);
+    guardar('unidades',{...x,...datos,codigo:et});
+  }else guardar('unidades',{interno:'',modelo:'',anio:'',km:'',kmUltPM:'',intervalo:'5000',nota:'',...datos,id:idEt,codigo:et});
+  setTimeout(()=>alert(`Listo: ${et} quedó asignada a ${d.patente}.`),100);
+}
 function crearBase(){
   if(rol!=='admin') return;
   const n=faltanBase(); if(!n.length) return alert('La base de 100 ya está creada.');
@@ -3455,6 +3481,7 @@ function fotoPublica(){
       ordenes:lista('ordenes').filter(o=>o.unidad===u.id).map(o=>({num:o.num,fecha:o.fecha,tipo:o.tipo,estado:o.estado,km:o.km||'',
         lineas:[o.trabajo,o.diagnostico,...(o.repuestos||[]).map(r=>`${r.cant||1}× ${r.desc||r.cod}`)].filter(Boolean)}))};
   }
+  for(const u of lista('unidades')){const k=(u.codigo||'').toLowerCase(); if(k&&!out[k]) out[k]=out[u.id]}
   return out;
 }
 let publicado='', tPub=null, cargadas=new Set(), avisoPub=false;
